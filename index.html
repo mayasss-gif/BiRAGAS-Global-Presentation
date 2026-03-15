@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiRAGAS — Complete Causality Framework | Ayass Bioscience</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--navy:#0B1D3A;--dark:#0F2B5B;--med:#1A478A;--accent:#0096D6;--teal:#00B4A0;
+--green:#2ECC71;--gold:#F5A623;--red:#E74C3C;--orange:#F3941E;--purple:#8E44AD;
+--light:#F0F4F8;--white:#FFF;--gray:#7F8C8D;--text:#C0D0E0;--dim:#A0B4C8;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',system-ui,sans-serif}
+canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#presentation{position:relative;width:100%;height:100%;z-index:1}
+.scene{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;padding:60px 80px;transition:opacity .8s}
+.scene.active{opacity:1;visibility:visible}
+.scene::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal),var(--gold))}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes barGrow{from{width:0}to{width:var(--bar-w)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(0,150,214,.3)}50%{box-shadow:0 0 40px rgba(0,150,214,.6)}}
+
+.anim{opacity:0;animation-fill-mode:both;animation-duration:.7s}
+[data-a="fu"]{animation-name:fadeUp}
+[data-a="fl"]{animation-name:fadeLeft}
+[data-a="fr"]{animation-name:fadeRight}
+[data-a="si"]{animation-name:scaleIn}
+[data-a="sd"]{animation-name:slideDown}
+
+.title{font-size:clamp(28px,3.5vw,48px);font-weight:800;color:var(--white);line-height:1.15;margin-bottom:8px}
+.subtitle{font-size:clamp(14px,1.5vw,20px);color:var(--dim);line-height:1.4;margin-bottom:20px}
+.section-title{font-size:clamp(22px,2.8vw,36px);font-weight:700;color:var(--white);margin-bottom:6px}
+.section-sub{font-size:clamp(12px,1.2vw,16px);color:var(--dim);margin-bottom:20px}
+.card{background:rgba(15,43,91,.7);border-radius:12px;padding:18px 22px;backdrop-filter:blur(8px);border:1px solid rgba(0,150,214,.15)}
+.card-title{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.card-text{font-size:12px;color:var(--text);line-height:1.5}
+.grid{display:grid;gap:14px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+.grid-7{grid-template-columns:repeat(7,1fr)}
+.badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px}
+.accent-line{width:100px;height:3px;background:linear-gradient(90deg,var(--accent),var(--teal));margin:6px 0 14px;border-radius:2px}
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flow-box{padding:10px 14px;border-radius:10px;text-align:center;font-size:12px;font-weight:600;color:var(--white);min-width:100px}
+.flow-arrow{color:var(--gray);font-size:20px}
+.ebar{display:flex;align-items:center;gap:10px;margin:5px 0}
+.ebar-label{min-width:160px;font-size:12px;font-weight:600;color:var(--white)}
+.ebar-track{flex:1;height:18px;background:rgba(26,42,58,.8);border-radius:10px;overflow:hidden}
+.ebar-fill{height:100%;border-radius:10px;animation:barGrow 1.2s ease-out both}
+.ebar-val{min-width:36px;font-size:13px;font-weight:700;text-align:right}
+.layer-box{border-radius:10px;padding:14px;border:2px solid;text-align:center}
+.layer-box h3{font-size:14px;margin-bottom:3px}
+.layer-box p{font-size:10px;line-height:1.3}
+.code{background:rgba(10,20,40,.8);border-radius:8px;padding:12px 16px;font-family:'Fira Code','Consolas',monospace;font-size:11px;line-height:1.5;color:var(--text);border:1px solid rgba(0,150,214,.1)}
+.code .kw{color:var(--teal)}.code .str{color:var(--gold)}.code .num{color:var(--green)}.code .cmt{color:var(--gray)}
+.phase-card{border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.phase-head{padding:10px;text-align:center;font-weight:700;font-size:13px;color:var(--white)}
+.phase-body{padding:12px;font-size:10px;color:var(--text);line-height:1.4;flex:1;background:rgba(15,43,91,.7)}
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;height:40px;background:rgba(8,20,42,.95);display:flex;align-items:center;padding:0 30px;font-size:11px;color:var(--gray);z-index:5}
+.bottom-bar .right{margin-left:auto}
+#controls{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(8,14,26,.95);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;border-top:1px solid rgba(0,150,214,.2)}
+#controls button{background:none;border:none;color:var(--white);cursor:pointer;font-size:18px;padding:6px 10px;border-radius:6px;transition:background .2s}
+#controls button:hover{background:rgba(0,150,214,.2)}
+#controls button.active{color:var(--accent)}
+#timeline{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+#timeline-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:2px;transition:width .3s}
+#time-display{font-size:12px;color:var(--gray);min-width:80px;text-align:center;font-family:monospace}
+#speed-btn{font-size:13px!important;min-width:42px;text-align:center}
+#scene-counter{font-size:12px;color:var(--gray);min-width:60px;text-align:center}
+#subtitle-bar{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);max-width:80%;background:rgba(0,0,0,.75);color:var(--white);padding:8px 24px;border-radius:8px;font-size:15px;text-align:center;line-height:1.4;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none}
+#subtitle-bar.visible{opacity:1}
+#voice-menu{position:fixed;bottom:60px;right:20px;background:rgba(15,27,50,.95);border:1px solid rgba(0,150,214,.3);border-radius:10px;padding:12px;max-height:250px;overflow-y:auto;z-index:101;display:none;min-width:220px}
+#voice-menu.show{display:block}
+#voice-menu label{display:block;padding:4px 8px;font-size:12px;color:var(--text);cursor:pointer;border-radius:4px}
+#voice-menu label:hover{background:rgba(0,150,214,.15)}
+#voice-menu label input{margin-right:8px}
+@media(max-width:1200px){.scene{padding:40px 50px}.grid-5,.grid-7{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.scene{padding:30px}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div id="presentation">
+
+<!-- SCENE 0: GRAND TITLE -->
+<div class="scene active" data-dur="25">
+  <div style="position:absolute;left:60px;top:80px;width:5px;height:60%;background:linear-gradient(180deg,var(--accent),var(--teal),var(--gold));border-radius:3px" class="anim" data-a="fu" data-d="0.2"></div>
+  <div style="margin-left:30px">
+    <div class="badge anim" data-a="sd" data-d="0.3" style="background:linear-gradient(90deg,var(--accent),var(--teal));color:#fff;margin-bottom:16px">AYASS BIOSCIENCE &nbsp;|&nbsp; BiRAGAS PLATFORM</div>
+    <h1 class="title anim" data-a="fl" data-d="0.5" style="font-size:clamp(34px,4.5vw,58px)">Biological Retrieval-Augmented<br>Generation Assessment System</h1>
+    <p class="subtitle anim" data-a="fl" data-d="0.8" style="max-width:900px">The Complete Causal Inference Framework — From Raw Multi-Modal Biological Data<br>to Validated, Arbitrated, Clinically Actionable Therapeutic Intelligence</p>
+    <div class="flow-row anim" data-a="fu" data-d="1.2" style="margin-top:20px;gap:6px">
+      <div class="flow-box" style="background:var(--purple);min-width:90px;font-size:11px">Phase 1<br><small>Foundation</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--accent);min-width:90px;font-size:11px">Phase 2<br><small>Network</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--teal);min-width:90px;font-size:11px">Phase 3<br><small>Calculus</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--green);min-width:90px;font-size:11px">Phase 4<br><small>Perturbation</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--gold);min-width:90px;font-size:11px">Phase 5<br><small>Pharma</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--orange);min-width:90px;font-size:11px">Phase 6<br><small>Evolution</small></div><span class="flow-arrow">&#9654;</span>
+      <div class="flow-box" style="background:var(--red);min-width:90px;font-size:11px">Phase 7<br><small>Arbitration</small></div>
+    </div>
+    <p class="anim" data-a="fu" data-d="1.8" style="color:var(--gold);font-size:18px;font-weight:700;margin-top:24px">7 Phases &nbsp;&bull;&nbsp; 23 Modules &nbsp;&bull;&nbsp; 1 Unified Causal DAG</p>
+    <p class="anim" data-a="fu" data-d="2.0" style="color:var(--gray);font-size:12px;margin-top:16px">Ayass Bioscience LLC &nbsp;|&nbsp; Version 2.0 &nbsp;|&nbsp; Comprehensive Framework Overview</p>
+  </div>
+</div>
+
+<!-- SCENE 1: THE VISION -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">The BiRAGAS Vision</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Transforming biological discovery from correlation to causation</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.6" style="margin-bottom:18px">
+    <div class="card" style="border-left:4px solid var(--red)">
+      <div class="card-title" style="color:var(--red)">The Problem</div>
+      <div class="card-text">Traditional drug discovery relies on correlational evidence — genes associated with disease may be consequences, not causes. 90% of clinical trials fail, costing billions.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--accent)">
+      <div class="card-title">The Solution</div>
+      <div class="card-text">BiRAGAS builds true causal graphs using genetic anchors, Mendelian Randomization, and Pearl's do-calculus — distinguishing drivers from biomarkers computationally.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">The Impact</div>
+      <div class="card-text">From raw multi-modal data to ranked drug targets, safety profiles, combination strategies, and clinical reports — fully automated, reproducible, auditable.</div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0">
+    <div class="card">
+      <div class="card-title">Core Innovation</div>
+      <div class="card-text">A single NetworkX DiGraph flows through all 23 modules. Evidence accumulates via Bayesian aggregation: C = 1 − (1−C₁)(1−C₂). Confidence is monotonic, sub-additive, capped at 0.99. No evidence is ever discarded.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Design Philosophy</div>
+      <div class="card-text"><b style="color:var(--teal)">Causal, not correlational.</b> Genetic anchors enforce directionality. <b style="color:var(--gold)">Patient-level resolution.</b> Individual DAGs before consensus. <b style="color:var(--green)">Safety-first.</b> Every target is risk-profiled before recommendation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 2: 7-PHASE ARCHITECTURE -->
+<div class="scene" data-dur="55">
+  <div class="section-title anim" data-a="fl" data-d="0.2">The 7-Phase Architecture</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">23 modules organized into 7 sequential phases — each building upon the outputs of its predecessors</p>
+  <div class="grid-7 anim" data-a="fu" data-d="0.6" style="gap:10px">
+    <div class="phase-card"><div class="phase-head" style="background:var(--purple)">Phase 1</div><div class="phase-body"><b>Causality Foundation</b><br>2 modules<br><small>DAGBuilder, MRValidator</small><br><br><small>9 data streams → 4-layer DAG → MR validation</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--accent)">Phase 2</div><div class="phase-body"><b>Network Importance</b><br>2 modules<br><small>CentralityCalc, TargetScorer</small><br><br><small>PageRank, APEX, network tiers</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--teal)">Phase 3</div><div class="phase-body"><b>Causal Calculus</b><br>3 modules<br><small>CausalityTester, ConfoundChecker, DirectionTester</small><br><br><small>Confounding, mediation, directionality</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--green)">Phase 4</div><div class="phase-body"><b>In-Silico Perturbation</b><br>4 modules<br><small>CounterfactualSim, PropagationEngine, ResistanceID, CompensationAnalyzer</small><br><br><small>do-calculus, resistance, compensation</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--gold)">Phase 5</div><div class="phase-body"><b>Pharma Intervention</b><br>5 modules<br><small>TargetRanker, DruggabilityScorer, EfficacyPredictor, SafetyAssessor, CombinationAnalyzer</small><br><br><small>7-dimension ranking, combinations</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--orange)">Phase 6</div><div class="phase-body"><b>Comparative Evolution</b><br>3 modules<br><small>CohortStratifier, DAGComparator, ConservedMotifs</small><br><br><small>Molecular subtypes, conserved motifs</small></div></div>
+    <div class="phase-card"><div class="phase-head" style="background:var(--red)">Phase 7</div><div class="phase-body"><b>Inspection & Arbitration</b><br>4 modules<br><small>EvidenceInspector, GapAnalyzer, LLMArbitrator, ResponseFormatter</small><br><br><small>Quality audit, LLM arbitration, reports</small></div></div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.2" style="text-align:center;margin-top:14px;border:2px solid rgba(0,150,214,.3)">
+    <span style="color:var(--accent);font-weight:700">Shared Infrastructure:</span>
+    <span style="color:var(--text);font-size:13px"> Single NetworkX DiGraph &nbsp;|&nbsp; Bayesian Confidence Aggregation &nbsp;|&nbsp; 4-Layer Topology &nbsp;|&nbsp; 11 Evidence Weight Categories &nbsp;|&nbsp; Patient-Level Resolution</span>
+  </div>
+</div>
+
+<!-- SCENE 3: SHARED DAG & BAYESIAN CONFIDENCE -->
+<div class="scene" data-dur="50">
+  <div class="section-title anim" data-a="fl" data-d="0.2">The Shared Causal DAG & Bayesian Confidence</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:18px;margin-bottom:16px">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">4-Layer Topological Architecture</div>
+        <div class="grid-4" style="gap:8px;margin-top:10px">
+          <div class="layer-box" style="border-color:var(--purple);background:rgba(142,68,173,.12)"><h3 style="color:var(--purple)">Layer 0</h3><p style="color:var(--text)">SOURCE<br>SNP Nodes</p></div>
+          <div class="layer-box" style="border-color:var(--accent);background:rgba(0,150,214,.1)"><h3 style="color:var(--accent)">Layer 1</h3><p style="color:var(--text)">REGULATORY<br>Gene Nodes</p></div>
+          <div class="layer-box" style="border-color:var(--teal);background:rgba(0,180,160,.1)"><h3 style="color:var(--teal)">Layer 2</h3><p style="color:var(--text)">PROGRAM<br>Pathways</p></div>
+          <div class="layer-box" style="border-color:var(--red);background:rgba(231,76,60,.1)"><h3 style="color:var(--red)">Layer 3</h3><p style="color:var(--text)">TRAIT<br>Disease</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Signal Flow</div>
+        <div class="card-text">SNP → Gene (genetic regulation) → Gene (regulatory) → Pathway (program membership) → Disease Activity (phenotype driver). Reverse edges mark reactive biomarkers.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Bayesian Confidence Formula</div>
+        <div class="code" style="font-size:14px;text-align:center;padding:20px">
+          <span class="kw">C</span> = <span class="num">1</span> − (<span class="num">1</span>−C<sub>current</sub>) × (<span class="num">1</span>−C<sub>new</sub>)
+        </div>
+        <div class="card-text" style="margin-top:10px">
+          <b style="color:var(--teal)">Monotonic:</b> evidence only increases confidence<br>
+          <b style="color:var(--gold)">Sub-additive:</b> diminishing returns near 1.0<br>
+          <b style="color:var(--green)">Order-independent:</b> same result regardless of sequence<br>
+          <b style="color:var(--accent)">Bounded:</b> clamped to [0, 0.99]
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Confidence Labels</div>
+        <div class="card-text">
+          <span style="color:var(--green)">&#9679; Very High ≥ 0.85</span> &nbsp;
+          <span style="color:var(--accent)">&#9679; High ≥ 0.65</span> &nbsp;
+          <span style="color:var(--gold)">&#9679; Medium ≥ 0.40</span> &nbsp;
+          <span style="color:var(--red)">&#9679; Low &lt; 0.40</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 4: PHASE 1 OVERVIEW -->
+<div class="scene" data-dur="50">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--purple);color:#fff;margin-bottom:10px">PHASE 1</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Causality Foundation</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">2 Modules: DAGBuilder + MRValidator — Building the consensus causal DAG from 9 data streams</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.7" style="gap:16px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">Module 1: DAGBuilder</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">9 Data Streams:</b> Transcriptomics, GWAS, MR, eQTL, SIGNOR, Pathway Enrichment, Temporal/Granger, CRISPR/Perturbation, Deconvolution<br><br>
+        <b style="color:var(--teal)">5-Stage Pipeline:</b> Data Ingestion → Skeleton Construction → Patient Instantiation → Consensus Aggregation → Post-processing<br><br>
+        <b style="color:var(--accent)">Key Innovations:</b> Dual z-score thresholds (0.75 prior, 1.0 default), phenotype arbitration (driver vs. biomarker), 5 constraint rules, prior injection
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Module 2: MRValidator</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">5 MR Methods:</b> IVW, MR-Egger, Weighted Median, Weighted Mode, MR-PRESSO<br><br>
+        <b style="color:var(--teal)">4 Sensitivity Analyses:</b> Cochran's Q, Steiger Directionality, Leave-One-Out, Egger Intercept<br><br>
+        <b style="color:var(--accent)">Validation Rule:</b> IVW p&lt;0.05 AND ≥2/4 methods significant AND Steiger confirms direction
+      </div>
+    </div>
+  </div>
+  <div class="flow-row anim" data-a="fu" data-d="1.0">
+    <div class="flow-box" style="background:var(--purple)">9 Data<br>Streams</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">4-Layer<br>Skeleton</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--accent)">Patient<br>DAGs</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--teal)">Consensus<br>DAG</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--green)">5 Constraints<br>+ Priors</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--gold)">MR<br>Validation</div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--orange);animation:glowPulse 2s infinite">Validated<br>DAG</div>
+  </div>
+</div>
+
+<!-- SCENE 5: PHASE 1 DEEP DIVE -->
+<div class="scene" data-dur="50">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--purple);color:#fff;margin-bottom:10px">PHASE 1 — DEEP DIVE</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">9 Data Streams & Evidence Weight System</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <div class="grid-2" style="gap:16px">
+    <div class="anim" data-a="fl" data-d="0.5">
+      <div class="ebar"><div class="ebar-label">Mendelian Randomization</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:95%;background:var(--green)"></div></div><div class="ebar-val" style="color:var(--green)">0.95</div></div>
+      <div class="ebar"><div class="ebar-label">GWAS</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:90%;background:var(--accent)"></div></div><div class="ebar-val" style="color:var(--accent)">0.90</div></div>
+      <div class="ebar"><div class="ebar-label">SIGNOR</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:90%;background:var(--accent)"></div></div><div class="ebar-val" style="color:var(--accent)">0.90</div></div>
+      <div class="ebar"><div class="ebar-label">CRISPR</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:85%;background:var(--teal)"></div></div><div class="ebar-val" style="color:var(--teal)">0.85</div></div>
+      <div class="ebar"><div class="ebar-label">eQTL</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:85%;background:var(--teal)"></div></div><div class="ebar-val" style="color:var(--teal)">0.85</div></div>
+      <div class="ebar"><div class="ebar-label">Database</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:80%;background:var(--gold)"></div></div><div class="ebar-val" style="color:var(--gold)">0.80</div></div>
+      <div class="ebar"><div class="ebar-label">Pathway Enrichment</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:70%;background:var(--orange)"></div></div><div class="ebar-val" style="color:var(--orange)">0.70</div></div>
+      <div class="ebar"><div class="ebar-label">Temporal</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:65%;background:var(--orange)"></div></div><div class="ebar-val" style="color:var(--orange)">0.65</div></div>
+      <div class="ebar"><div class="ebar-label">Deconvolution</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:60%;background:var(--gray)"></div></div><div class="ebar-val" style="color:var(--gray)">0.60</div></div>
+      <div class="ebar"><div class="ebar-label">Coexpression</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:50%;background:var(--gray)"></div></div><div class="ebar-val" style="color:var(--gray)">0.50</div></div>
+      <div class="ebar"><div class="ebar-label">Statistical</div><div class="ebar-track"><div class="ebar-fill" style="--bar-w:35%;background:var(--red)"></div></div><div class="ebar-val" style="color:var(--red)">0.35</div></div>
+    </div>
+    <div class="anim" data-a="fr" data-d="0.6">
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title">5 Constraint Rules</div>
+        <div class="card-text">
+          <b style="color:var(--purple)">1.</b> Genetic Anchor Flow — GWAS roots enforce direction<br>
+          <b style="color:var(--accent)">2.</b> Hybrid Temporal Arbitration — Granger + impulse-response<br>
+          <b style="color:var(--teal)">3.</b> Perturbation Asymmetry — ACE driver vs. effector<br>
+          <b style="color:var(--gold)">4.</b> Cellular Context Veto — cross-cell-type edge removal<br>
+          <b style="color:var(--red)">5.</b> SIGNOR Arbitration — curated direction takes precedence
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bayesian Aggregation Example</div>
+        <div class="code">
+GWAS(<span class="num">0.90</span>) + eQTL(<span class="num">0.85</span>) + SIGNOR(<span class="num">0.90</span>)<br>
+= <span class="num">1</span> − (<span class="num">0.10</span> × <span class="num">0.15</span> × <span class="num">0.10</span>)<br>
+= <span class="num">1</span> − <span class="num">0.0015</span> = <span class="num">0.9985</span><br>
+→ Capped at <span class="kw">0.99</span> <span class="cmt">// Very High confidence</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 6: PHASE 2 -->
+<div class="scene" data-dur="50">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--accent);color:#fff;margin-bottom:10px">PHASE 2</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Network & Causal Importance</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">2 Modules: CentralityCalculator + TargetScorer — Quantifying each gene's structural and causal importance</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.7" style="gap:16px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">Module 1: CentralityCalculator</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">7 Centrality Metrics:</b> Degree, Betweenness, PageRank, Eigenvector, HITS Hub/Authority, Closeness<br><br>
+        <b style="color:var(--teal)">Composite Score:</b> Weighted combination with PageRank at 0.25, Betweenness at 0.20, Degree at 0.15<br><br>
+        <b style="color:var(--accent)">Innovation:</b> Confidence-weighted edges — PageRank uses edge confidence as weight, not just topology
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Module 2: TargetScorer</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">APEX Score:</b> Composite metric combining causal importance, centrality, evidence diversity, and disease proximity<br><br>
+        <b style="color:var(--teal)">4 Network Tiers:</b><br>
+        &#9679; <b>Tier 1:</b> Master Regulators (APEX ≥ 0.70)<br>
+        &#9679; <b>Tier 2:</b> Hub Genes (APEX ≥ 0.40)<br>
+        &#9679; <b>Tier 3:</b> Bridge Nodes (APEX ≥ 0.20)<br>
+        &#9679; <b>Tier 4:</b> Peripheral (APEX &lt; 0.20)
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.0" style="text-align:center;border:1px solid var(--accent)">
+    <span style="color:var(--dim);font-size:13px"><b style="color:var(--accent)">Output:</b> Every regulatory gene annotated with centrality metrics, APEX score, network tier, causal importance, and disease proximity → feeds Phase 3–7</span>
+  </div>
+</div>
+
+<!-- SCENE 7: PHASE 3 -->
+<div class="scene" data-dur="50">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--teal);color:#fff;margin-bottom:10px">PHASE 3</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Causal Calculus</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">3 Modules: CausalityTester + ConfoundingChecker + DirectionalityTester — Validating and strengthening causal claims</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.7" style="gap:14px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">CausalityTester</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">4 Tests:</b><br>
+        &#9679; Conditional Independence<br>
+        &#9679; Instrumental Variable (GWAS)<br>
+        &#9679; Dose-Response (ACE gradient)<br>
+        &#9679; Temporal Precedence<br><br>
+        <b style="color:var(--teal)">Scoring:</b> Weights [0.30, 0.30, 0.20, 0.20]. Passes if composite ≥ 0.60
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">ConfoundingChecker</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">3 Detection Methods:</b><br>
+        &#9679; Common cause (shared parents)<br>
+        &#9679; Collider bias (shared children)<br>
+        &#9679; Selection bias (conditioning)<br><br>
+        <b style="color:var(--teal)">Adjustment:</b> Confidence reduced by confounding score × 0.3
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">DirectionalityTester</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">5 Evidence Types:</b><br>
+        &#9679; Genetic anchor direction<br>
+        &#9679; Temporal/Granger causality<br>
+        &#9679; Perturbation asymmetry<br>
+        &#9679; Mediation analysis<br>
+        &#9679; Steiger test direction<br><br>
+        <b style="color:var(--red)">Action:</b> Uncertain edges flagged for Phase 7 arbitration
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.0" style="text-align:center;border:1px solid var(--teal)">
+    <span style="color:var(--dim);font-size:13px"><b style="color:var(--teal)">Output:</b> Each edge annotated with causal_test_passed, confounding_score, direction_recommendation, hallucination_flag → feeds Phase 4 simulation and Phase 7 arbitration</span>
+  </div>
+</div>
+
+<!-- SCENE 8: PHASE 4 -->
+<div class="scene" data-dur="55">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--green);color:#fff;margin-bottom:10px">PHASE 4</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">In-Silico Perturbation</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">4 Modules — Transforming the validated causal DAG into a therapeutic simulation platform</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.7" style="gap:14px;margin-bottom:12px">
+    <div class="card">
+      <div class="card-title">CounterfactualSimulator</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">Pearl's do-calculus:</b> P(Y|do(X=x)) ≠ P(Y|X=x)<br>
+        <b style="color:var(--teal)">Graph surgery:</b> Remove all incoming edges to target, making it exogenous<br>
+        <b style="color:var(--accent)">Modes:</b> Knockout (do=0), Overexpression (do=2×), Multi-target, Comparison<br>
+        <b style="color:var(--green)">Decay:</b> 0.85<sup>depth</sup> attenuation per topological hop
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">DAG Propagation Engine</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">3 Modes:</b> Forward (source→downstream), Backward (target→upstream attribution), Pathway-specific<br>
+        <b style="color:var(--teal)">Formula:</b> effect(child) = Σ(parent_effect × weight × confidence × 0.85<sup>depth</sup>)<br>
+        <b style="color:var(--accent)">Total Causal Effect:</b> Sum of all path effects (up to 50 paths)
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:14px">
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">Resistance Mechanism Identifier</div>
+      <div class="card-text">
+        <b>5 Mechanisms:</b> Bypass pathways (0.30), Feedback loops (0.25), Redundancy (0.20), Compensatory genes (0.15), Target variability (0.10)<br>
+        Risk: <span style="color:var(--red)">High ≥ 0.70</span> | <span style="color:var(--gold)">Medium ≥ 0.40</span> | <span style="color:var(--green)">Low &lt; 0.40</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--orange)">Compensation Pathway Analyzer</div>
+      <div class="card-text">
+        <b>4 Types:</b> Parallel pathways, Upstream feedback, Cross-pathway compensation, Downstream buffering<br>
+        <b style="color:var(--accent)">Output:</b> Top 5 co-target recommendations ranked by causal importance
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 9: PHASE 5 -->
+<div class="scene" data-dur="55">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--gold);color:#fff;margin-bottom:10px">PHASE 5</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Pharma Intervention</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">5 Modules — Where causal biology meets pharmacology: which targets to pursue, avoid, and combine</p>
+  <div class="grid-5 anim" data-a="fu" data-d="0.7" style="gap:10px;margin-bottom:14px">
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="font-size:13px">TargetRanker</div>
+      <div class="card-text" style="font-size:10px">7 weighted dimensions with min-max normalization and 0.50 confidence gate. Top 20 targets output.</div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="font-size:13px">DruggabilityScorer</div>
+      <div class="card-text" style="font-size:10px">5 dimensions, 12 protein families. Kinases/GPCRs: 0.90. Transcription factors: 0.30.</div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="font-size:13px">EfficacyPredictor</div>
+      <div class="card-text" style="font-size:10px">5 dimensions: causal effect (0.30), pathway coverage (0.25), specificity (0.20), dose-response, patient coverage.</div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="font-size:13px">SafetyAssessor</div>
+      <div class="card-text" style="font-size:10px">5 inverted dimensions. 8 critical pathways. Auto-alerts below 0.3. Safe ≥ 0.75, High Risk &lt; 0.40.</div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="font-size:13px">CombinationAnalyzer</div>
+      <div class="card-text" style="font-size:10px">5 dimensions: synergy (0.30), coverage (0.25), safety (0.20), resistance blocking (0.15). Top 10 combos.</div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:14px">
+    <div class="card">
+      <div class="card-title">7-Dimension Target Ranking</div>
+      <div class="card-text">
+        <span style="color:var(--green)">&#9632;</span> Causal Evidence: <b>0.25</b> &nbsp;
+        <span style="color:var(--accent)">&#9632;</span> Network Centrality: <b>0.20</b> &nbsp;
+        <span style="color:var(--teal)">&#9632;</span> Druggability: <b>0.15</b> &nbsp;
+        <span style="color:var(--gold)">&#9632;</span> Efficacy: <b>0.15</b><br>
+        <span style="color:var(--orange)">&#9632;</span> Safety: <b>0.10</b> &nbsp;
+        <span style="color:var(--red)">&#9632;</span> Resistance (inverted): <b>0.10</b> &nbsp;
+        <span style="color:var(--gray)">&#9632;</span> Translatability: <b>0.05</b>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Combination Intelligence</div>
+      <div class="card-text">Exhaustive evaluation of all C(n,2) pairs and C(n,3) triples. Synergy gate ≥ 0.40. Safety uses weakest-link principle. Resistance blocking quantifies bypass route coverage.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 10: PHASE 6 -->
+<div class="scene" data-dur="50">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--orange);color:#fff;margin-bottom:10px">PHASE 6</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Comparative Evolution</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">3 Modules — Cross-patient comparison of causal DAG architectures to discover molecular subtypes</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.7" style="gap:14px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">CohortStratifier</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">Innovation:</b> Patients stratified by causal DAG architecture, not gene expression<br><br>
+        <b style="color:var(--teal)">Method:</b> Edge-based Jaccard distance + k-medoids clustering (k=3, seed=42)<br><br>
+        <b style="color:var(--accent)">Output:</b> Subgroup assignments with dominant genes, pathways, topology metrics
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">DAGComparator</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">3 Dimensions:</b><br>
+        &#9679; Structural: edge Jaccard (×0.40)<br>
+        &#9679; Causal drivers: overlap (×0.30)<br>
+        &#9679; Pathway: program Jaccard (×0.30)<br><br>
+        <b style="color:var(--accent)">Output:</b> Pairwise similarity + unique drivers per subgroup
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">ConservedMotifsIdentifier</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">5 Motif Types:</b><br>
+        &#9679; Feed-forward loops<br>
+        &#9679; Cascades (layer-ordered)<br>
+        &#9679; Hub-spoke (≥3 programs)<br>
+        &#9679; Diamond (convergent flow)<br>
+        &#9679; Convergent (multi-regulator)<br><br>
+        <b style="color:var(--accent)">Conservation:</b> ≥50% patients threshold
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.0" style="text-align:center;border:1px solid var(--orange)">
+    <span style="color:var(--dim);font-size:13px"><b style="color:var(--orange)">Clinical Impact:</b> Subtype-specific drug targets | Pan-subtype therapies via conserved motifs | Biomarker-driven clinical trial stratification</span>
+  </div>
+</div>
+
+<!-- SCENE 11: PHASE 7 -->
+<div class="scene" data-dur="55">
+  <div class="badge anim" data-a="sd" data-d="0.2" style="background:var(--red);color:#fff;margin-bottom:10px">PHASE 7</div>
+  <div class="section-title anim" data-a="fl" data-d="0.3">Inspection & LLM Arbitration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.4"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.5">4 Modules — Terminal quality assurance phase: every causal claim audited, arbitrated, and reported</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.7" style="gap:14px;margin-bottom:12px">
+    <div class="card">
+      <div class="card-title">EvidenceInspector</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">5-Layer Audit:</b> Completeness (expected evidence present?), Consistency (sources agree?), Quality (Bayesian score), Calibration (confidence matches quality?), Provenance (source attribution)<br><br>
+        <b style="color:var(--teal)">11 Evidence Weights:</b> MR(0.95) → GWAS/SIGNOR(0.90) → CRISPR/eQTL(0.85) → Database(0.80) → ... → Statistical(0.35)
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">GapAnalyzer</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">5 Gap Categories:</b><br>
+        &#9679; Evidence gaps (&lt;2 types or confidence &lt;0.40)<br>
+        &#9679; Structural gaps (isolated nodes, disconnected disease)<br>
+        &#9679; Layer coverage (missing layers)<br>
+        &#9679; Pathway gaps (orphan programs)<br>
+        &#9679; Validation gaps (statistical-only evidence)<br><br>
+        <b style="color:var(--red)">Priority:</b> Critical → Warning → Info
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:14px">
+    <div class="card">
+      <div class="card-title" style="color:var(--purple)">LLMArbitrator</div>
+      <div class="card-text">
+        <b>4 Conflict Types:</b> Hallucination flags, Confounding (≥0.40), Failed causality tests, Ambiguous directionality<br>
+        <b style="color:var(--teal)">Rule-based first</b> → <b style="color:var(--accent)">Claude Sonnet 4 fallback</b> (temp=0.1)<br>
+        <b>5 Actions:</b> Retain, Adjust, Downweight (−30%), Flag removal, Manual review
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">ResponseFormatter</div>
+      <div class="card-text">
+        <b>5 Output Formats:</b> Executive summary, Technical report (all 7 phases), Target dossiers (top 10), Quality metrics, JSON export<br>
+        <b style="color:var(--accent)">Custom NpEncoder</b> handles numpy types for JSON serialization
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 12: END-TO-END DATA FLOW -->
+<div class="scene" data-dur="55">
+  <div class="section-title anim" data-a="fl" data-d="0.2">End-to-End Data Flow</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">How data transforms as it flows through all 7 phases of the BiRAGAS pipeline</p>
+  <div style="display:flex;flex-direction:column;gap:10px" class="anim" data-a="fu" data-d="0.6">
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--purple);min-width:160px">Phase 1<br><small>9 Data Streams → Validated DAG</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--purple)">Outputs:</b> NetworkX DiGraph with 4-layer topology, 20+ node attributes, 10+ edge attributes, Bayesian confidence, MR validation status</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--accent);min-width:160px">Phase 2<br><small>Network Metrics</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--accent)">Adds:</b> 7 centrality metrics, APEX score, network tier (1-4), causal importance, disease proximity per gene</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--teal);min-width:160px">Phase 3<br><small>Causal Validation</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--teal)">Adds:</b> causal_test_passed, confounding_score, direction_recommendation, hallucination_flag per edge</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--green);min-width:160px">Phase 4<br><small>Intervention Simulation</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--green)">Produces:</b> Counterfactual effects, resistance scores (5 mechanisms), compensation analysis, co-target recommendations</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--gold);min-width:160px">Phase 5<br><small>Pharma Strategy</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--gold)">Produces:</b> Ranked targets (7 dimensions), druggability tiers, efficacy predictions, safety profiles + alerts, top 10 combinations</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--orange);min-width:160px">Phase 6<br><small>Patient Subtypes</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--orange)">Produces:</b> Molecular subtype assignments, differential mechanism maps, conserved motif catalog with conservation scores</div></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:var(--red);min-width:160px">Phase 7<br><small>Quality & Reports</small></div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="card" style="flex:1;padding:10px"><div class="card-text" style="font-size:11px"><b style="color:var(--red)">Final Output:</b> Audited DAG, gap reports, arbitrated conflicts, executive summaries, target dossiers, JSON exports</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 13: MATHEMATICAL FOUNDATIONS -->
+<div class="scene" data-dur="55">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Mathematical Foundations</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">The key formulas that power the BiRAGAS framework</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.6" style="gap:14px">
+    <div class="card">
+      <div class="card-title">Bayesian Confidence (Phase 1)</div>
+      <div class="code">C = 1 − ∏(1 − w<sub>i</sub>) <span class="cmt">// capped at 0.99</span></div>
+      <div class="card-text" style="margin-top:8px">Monotonic, sub-additive evidence accumulation. Used across all phases for confidence stacking.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pearl's do-Calculus (Phase 4)</div>
+      <div class="code">P(Y | do(X=x)) ≠ P(Y | X=x)<br><span class="cmt">// Graph surgery removes incoming edges</span><br><span class="cmt">// Eliminates confounding paths</span></div>
+      <div class="card-text" style="margin-top:8px">Interventional distributions computed via mutilated DAG.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Decay-Weighted Propagation (Phase 4)</div>
+      <div class="code">effect(child) = Σ(parent_eff × w × conf × 0.85<sup>d</sup>)</div>
+      <div class="card-text" style="margin-top:8px">Signals attenuate: 0.85 → 0.61 → 0.44 → 0.20 at depths 1,3,5,10.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Jaccard Distance (Phase 6)</div>
+      <div class="code">d(A,B) = 1 − |A ∩ B| / |A ∪ B|</div>
+      <div class="card-text" style="margin-top:8px">Measures dissimilarity between patient DAG feature sets. 0 = identical, 1 = disjoint.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Composite Scoring (Phase 5)</div>
+      <div class="code">Score = Σ(w<sub>i</sub> × norm(dim<sub>i</sub>))<br><span class="cmt">// norm = (x − min) / (max − min)</span></div>
+      <div class="card-text" style="margin-top:8px">Min-max normalization before weighted aggregation across all dimensions.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Evidence Quality (Phase 7)</div>
+      <div class="code">Q = 1 − ∏(1 − w<sub>i</sub>) <span class="cmt">// same Bayesian formula</span><br>calibration_error = |confidence − quality|</div>
+      <div class="card-text" style="margin-top:8px">Quality reuses the Bayesian formula. Miscalibration flagged if error > 0.20.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 14: CLINICAL TRANSLATION -->
+<div class="scene" data-dur="50">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Clinical Translation Pipeline</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">How BiRAGAS translates computational causal inference into therapeutic strategy</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.6" style="gap:14px;margin-bottom:14px">
+    <div class="card" style="border-left:4px solid var(--accent)">
+      <div class="card-title" style="font-size:28px;color:var(--accent)">1</div>
+      <div class="card-title">Target Discovery</div>
+      <div class="card-text">Phases 1-3 build and validate the causal DAG. Genes with GWAS hits, MR validation, and strong perturbation effects are classified as causal drivers — not mere biomarkers.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--teal)">
+      <div class="card-title" style="font-size:28px;color:var(--teal)">2</div>
+      <div class="card-title">Target Validation</div>
+      <div class="card-text">Phase 4 simulates interventions via graph surgery. Resistance mechanisms and compensation pathways are predicted before any wet-lab work, de-risking the pipeline.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--gold)">
+      <div class="card-title" style="font-size:28px;color:var(--gold)">3</div>
+      <div class="card-title">Therapeutic Strategy</div>
+      <div class="card-text">Phase 5 ranks targets across 7 dimensions, profiles safety, and recommends combinations. Phase 6 enables patient stratification for precision medicine trials.</div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:14px">
+    <div class="card" style="border-left:4px solid var(--green)">
+      <div class="card-title" style="font-size:28px;color:var(--green)">4</div>
+      <div class="card-title">Quality Assurance</div>
+      <div class="card-text">Phase 7 audits every causal claim with 5-layer evidence inspection, gap analysis, and LLM-powered arbitration. Nothing leaves the pipeline without audit.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--red)">
+      <div class="card-title" style="font-size:28px;color:var(--red)">5</div>
+      <div class="card-title">Clinical Reporting</div>
+      <div class="card-text">Executive summaries for decision-makers, per-gene dossiers for researchers, quality metrics for regulators, JSON exports for downstream systems. Complete transparency.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 15: KEY INNOVATIONS -->
+<div class="scene" data-dur="55">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Key Framework Innovations</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-3 anim" data-a="fu" data-d="0.5" style="gap:14px">
+    <div class="card" style="border-top:3px solid var(--purple)">
+      <div class="card-title" style="color:var(--purple)">Causal, Not Correlational</div>
+      <div class="card-text">Genetic anchors (GWAS, MR, eQTL) enforce directionality. 5 constraint rules resolve ambiguity. Statistical co-expression is subordinate evidence.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title">Patient-Level Resolution</div>
+      <div class="card-text">Individual DAGs with dual z-score thresholds capture per-patient biology before consensus aggregation. Phase 6 stratifies by DAG architecture.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Bayesian Evidence Stacking</div>
+      <div class="card-text">C = 1 − ∏(1−Cᵢ) — monotonic, sub-additive, order-independent, bounded. Evidence only increases confidence. Used across all 7 phases.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">True Causal Simulation</div>
+      <div class="card-text">Pearl's do-calculus via graph surgery. P(Y|do(X)) ≠ P(Y|X). Decay-weighted propagation. Multi-target counterfactual comparison.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Resistance Prediction</div>
+      <div class="card-text">5-mechanism resistance scoring + 4-type compensation analysis predicts drug failure before clinical trials. Co-target recommendations block bypass routes.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--orange)">
+      <div class="card-title" style="color:var(--orange)">Mechanism-Based Subtypes</div>
+      <div class="card-text">Patients grouped by causal DAG architecture, not expression. 5 conserved motif types scored for cross-patient conservation. Precision medicine stratification.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red)">
+      <div class="card-title" style="color:var(--red)">LLM-Powered Arbitration</div>
+      <div class="card-text">Rule-based conflict resolution with Claude Sonnet 4 fallback. 4 conflict types, 5 resolution actions. Graceful degradation ensures reproducibility.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title">Safety-First Design</div>
+      <div class="card-text">Inverted safety scoring (1.0 = safest). 8 critical pathway checks. Automated alerts. Weakest-link combination safety. Every target risk-profiled.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Full Provenance</div>
+      <div class="card-text">Every causal claim traceable to source evidence. 5-layer audit trail. Gap identification. Confidence calibration. Complete reproducibility.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 16: FRAMEWORK SUMMARY -->
+<div class="scene" data-dur="30">
+  <div style="text-align:center">
+    <div class="badge anim" data-a="sd" data-d="0.3" style="background:linear-gradient(90deg,var(--accent),var(--teal));color:#fff;margin-bottom:20px;font-size:14px;padding:8px 24px">BIRAGAS — COMPLETE FRAMEWORK</div>
+    <h1 class="title anim" data-a="fl" data-d="0.5" style="font-size:clamp(30px,4vw,50px)">From Raw Biology to<br>Actionable Medicine</h1>
+    <div class="accent-line anim" data-a="fl" data-d="0.6" style="margin:12px auto"></div>
+    <p class="subtitle anim" data-a="fu" data-d="0.8" style="max-width:800px;margin:0 auto 30px">7 Phases &bull; 23 Modules &bull; 9 Data Streams &bull; 11 Evidence Categories &bull; 5 MR Methods<br>4 Sensitivity Analyses &bull; 7 Centrality Metrics &bull; 5 Motif Types &bull; 12 Protein Families &bull; 5 Output Formats</p>
+    <div class="grid-3 anim" data-a="fu" data-d="1.0" style="max-width:900px;margin:0 auto;gap:14px">
+      <div class="card" style="border:2px solid var(--accent)">
+        <div class="card-title" style="font-size:32px;color:var(--accent)">Discover</div>
+        <div class="card-text">Phases 1-3: Build, validate, and strengthen the causal graph with multi-modal evidence</div>
+      </div>
+      <div class="card" style="border:2px solid var(--green)">
+        <div class="card-title" style="font-size:32px;color:var(--green)">Simulate</div>
+        <div class="card-text">Phases 4-5: Predict intervention effects, rank targets, design combination strategies</div>
+      </div>
+      <div class="card" style="border:2px solid var(--gold)">
+        <div class="card-title" style="font-size:32px;color:var(--gold)">Deliver</div>
+        <div class="card-text">Phases 6-7: Stratify patients, audit evidence, arbitrate conflicts, generate clinical reports</div>
+      </div>
+    </div>
+    <p class="anim" data-a="fu" data-d="1.6" style="color:var(--gray);font-size:13px;margin-top:30px">Ayass Bioscience LLC &nbsp;|&nbsp; BiRAGAS Platform &nbsp;|&nbsp; Version 2.0</p>
+    <p class="anim" data-a="fu" data-d="1.8" style="color:var(--dim);font-size:12px;margin-top:8px">Biological Retrieval-Augmented Generation Assessment System</p>
+  </div>
+</div>
+
+</div><!-- /presentation -->
+
+<div id="subtitle-bar"></div>
+<div id="voice-menu"></div>
+
+<div id="controls">
+  <button id="prev-btn" title="Previous (←)">&#9664;&#9664;</button>
+  <button id="play-btn" title="Play/Pause (Space)">&#9654;</button>
+  <button id="next-btn" title="Next (→)">&#9654;&#9654;</button>
+  <div id="timeline"><div id="timeline-fill" style="width:0%"></div></div>
+  <span id="time-display">0:00 / 0:00</span>
+  <span id="scene-counter">1 / 17</span>
+  <button id="speed-btn" title="Speed">1x</button>
+  <button id="voice-btn" title="Voice (V)" class="active">&#128362;</button>
+  <button id="sub-btn" title="Subtitles (C)" class="active">CC</button>
+  <button id="fs-btn" title="Fullscreen (F)">&#x26F6;</button>
+</div>
+
+<script>
+const narration = [
+  // Scene 0: Grand Title
+  [
+    "Welcome to the BiRAGAS Causality Framework by Ayass Bioscience.",
+    "BiRAGAS stands for Biological Retrieval-Augmented Generation Assessment System.",
+    "This is the complete causal inference platform, transforming raw multi-modal biological data into validated, arbitrated, clinically actionable therapeutic intelligence.",
+    "The framework consists of 7 phases and 23 specialized modules.",
+    "Phase 1 builds the causal foundation. Phase 2 quantifies network importance. Phase 3 validates causal claims. Phase 4 simulates interventions. Phase 5 designs pharma strategy. Phase 6 discovers patient subtypes. And Phase 7 audits, arbitrates, and reports.",
+    "A single NetworkX Directed Acyclic Graph flows through all 23 modules, accumulating evidence via Bayesian confidence aggregation.",
+    "This presentation provides a comprehensive overview of the entire BiRAGAS ecosystem."
+  ],
+  // Scene 1: The Vision
+  [
+    "The BiRAGAS vision addresses a fundamental problem in drug discovery.",
+    "Traditional approaches rely on correlational evidence. Genes associated with disease may be consequences, not causes. This ambiguity contributes to the 90 percent failure rate in clinical trials.",
+    "BiRAGAS solves this by building true causal graphs using genetic anchors, Mendelian Randomization, and Pearl's do-calculus.",
+    "The framework distinguishes causal drivers from reactive biomarkers computationally, before any wet-lab validation.",
+    "The core innovation is a shared NetworkX DiGraph that flows through all 23 modules. Evidence accumulates via Bayesian aggregation: C equals 1 minus the product of 1 minus C current and 1 minus C new.",
+    "This formula is monotonic — evidence can only increase confidence. It's sub-additive — returns diminish near 1. And it's bounded at 0.99 to prevent degenerate certainty.",
+    "Three design principles govern the framework: causal not correlational, patient-level resolution before consensus, and safety-first target evaluation.",
+    "The result: from raw data files to ranked drug targets, safety profiles, combination strategies, and clinical reports — fully automated and reproducible."
+  ],
+  // Scene 2: 7-Phase Architecture
+  [
+    "The BiRAGAS architecture consists of 7 sequential phases, each building upon the outputs of its predecessors.",
+    "Phase 1, Causality Foundation, has 2 modules: the DAGBuilder and MRValidator. It ingests 9 data streams, constructs a 4-layer DAG, and validates edges using 5 Mendelian Randomization methods.",
+    "Phase 2, Network and Causal Importance, has 2 modules: the CentralityCalculator and TargetScorer. It computes 7 centrality metrics, APEX scores, and assigns genes to 4 network tiers.",
+    "Phase 3, Causal Calculus, has 3 modules: CausalityTester, ConfoundingChecker, and DirectionalityTester. It validates causal claims, detects confounding, and resolves directional ambiguity.",
+    "Phase 4, In-Silico Perturbation, has 4 modules: CounterfactualSimulator, DAG PropagationEngine, ResistanceMechanismIdentifier, and CompensationPathwayAnalyzer. It simulates do-calculus interventions and predicts drug resistance.",
+    "Phase 5, Pharma Intervention, has 5 modules: TargetRanker, DruggabilityScorer, EfficacyPredictor, SafetyAssessor, and CombinationAnalyzer. It ranks targets across 7 dimensions and optimizes drug combinations.",
+    "Phase 6, Comparative Evolution, has 3 modules: CohortStratifier, DAGComparator, and ConservedMotifsIdentifier. It discovers molecular subtypes by comparing causal DAG architectures across patients.",
+    "Phase 7, Inspection and LLM Arbitration, has 4 modules: EvidenceInspector, GapAnalyzer, LLMArbitrator, and ResponseFormatter. It audits evidence, resolves conflicts, and generates clinical reports.",
+    "Together: 7 phases, 23 modules, from raw biology to actionable medicine."
+  ],
+  // Scene 3: Shared DAG & Bayesian Confidence
+  [
+    "The architectural backbone of BiRAGAS is the shared causal Directed Acyclic Graph.",
+    "The DAG follows a strict 4-layer topology. Layer 0, Source, contains SNP nodes from GWAS and eQTL studies. Layer 1, Regulatory, contains gene nodes with over 20 attributes each. Layer 2, Program, contains pathways from REACTOME, KEGG, and Gene Ontology. Layer 3, Trait, contains the Disease Activity outcome node.",
+    "Signal flows from genetic variants through gene regulation and pathway programs to disease outcomes. Reverse edges mark reactive biomarkers.",
+    "The Bayesian confidence formula is the mathematical heart of the framework: C equals 1 minus the product of 1 minus C current and 1 minus C new.",
+    "This formula has four critical properties. It is monotonic: adding evidence can only increase confidence. It is sub-additive: two sources of 0.5 yield 0.75, not 1.0. It is order-independent: same result regardless of processing sequence. And it is bounded: clamped to 0 to 0.99.",
+    "As a concrete example: combining GWAS at 0.90, eQTL at 0.85, and SIGNOR at 0.90 gives 1 minus 0.1 times 0.15 times 0.1, which equals 0.9985, capped at 0.99 — Very High confidence.",
+    "Four confidence labels map to score ranges: Very High for 0.85 and above, High for 0.65 and above, Medium for 0.40 and above, and Low below 0.40."
+  ],
+  // Scene 4: Phase 1 Overview
+  [
+    "Phase 1, Causality Foundation, builds the entire causal graph from scratch.",
+    "Module 1, the DAGBuilder, ingests 9 heterogeneous biological data streams: transcriptomics, GWAS, Mendelian Randomization, eQTL, SIGNOR pathway interactions, pathway enrichment, temporal data with Granger causality, CRISPR perturbation, and cell deconvolution.",
+    "The DAGBuilder operates through a 5-stage pipeline: data ingestion, skeleton construction, patient-level DAG instantiation, consensus aggregation, and post-processing with constraint enforcement.",
+    "Patient-level instantiation uses dual z-score thresholds: 0.75 for genetically anchored genes, 1.0 for others. This preserves weak-but-causal signals while filtering noise.",
+    "Phenotype arbitration resolves the critical question: does a gene cause disease, or is its expression a consequence? Genes with GWAS hits, MR evidence, or strong perturbation ACE are classified as causal drivers.",
+    "Five constraint rules enforce biological validity: genetic anchor flow, hybrid temporal arbitration, perturbation asymmetry, cellular context veto, and SIGNOR curated direction.",
+    "Module 2, the MRValidator, applies 5 Mendelian Randomization methods: IVW, MR-Egger, Weighted Median, Weighted Mode, and MR-PRESSO.",
+    "Four sensitivity analyses complement the MR methods: Cochran's Q for heterogeneity, Steiger for directionality, Leave-One-Out, and the Egger intercept test.",
+    "Validation requires IVW p-value below 0.05, at least 2 of 4 methods significant, and Steiger confirming correct causal direction.",
+    "The output is a validated consensus causal DAG ready for all downstream phases."
+  ],
+  // Scene 5: Phase 1 Deep Dive
+  [
+    "The evidence weight system assigns calibrated weights to each data type based on causal strength.",
+    "Mendelian Randomization carries the highest weight at 0.95, using genetic instruments to establish causation. GWAS and SIGNOR both carry 0.90.",
+    "CRISPR and eQTL studies carry 0.85, providing experimental and expression-level evidence. Database curation from REACTOME and KEGG carries 0.80.",
+    "Pathway enrichment at 0.70, temporal evidence at 0.65, deconvolution at 0.60, coexpression at 0.50, and statistical evidence at just 0.35 — the weakest category.",
+    "The 5 constraint rules are critical for enforcing biological validity. Rule 1, Genetic Anchor Flow, boosts forward edges from GWAS roots and penalizes reverse edges.",
+    "Rule 2, Hybrid Temporal Arbitration, combines Granger causality with impulse-response peak timing for synergistic direction enforcement.",
+    "Rule 3, Perturbation Asymmetry, enforces direction from strong ACE drivers to effectors when the delta exceeds 0.2.",
+    "Rule 4, Cellular Context Veto, removes edges between genes in different cell types unless they represent ligand-receptor paracrine signaling.",
+    "Rule 5, SIGNOR Arbitration, applies the full 0.90 confidence boost from curated interactions and removes reverse edges.",
+    "These five rules transform a noisy correlation graph into a biologically valid causal DAG."
+  ],
+  // Scene 6: Phase 2
+  [
+    "Phase 2 quantifies each gene's structural and causal importance within the validated DAG.",
+    "The CentralityCalculator computes 7 metrics: degree centrality, betweenness centrality, PageRank, eigenvector centrality, HITS hub and authority scores, and closeness centrality.",
+    "Critically, PageRank uses edge confidence as weight, not just topology. This means well-supported causal edges contribute more to a gene's importance score.",
+    "The composite centrality score weights these metrics: PageRank at 0.25, betweenness at 0.20, degree at 0.15, with remaining weight distributed across eigenvector, HITS, and closeness.",
+    "The TargetScorer computes the APEX score: a composite metric combining causal importance, centrality, evidence diversity, and disease proximity.",
+    "Based on APEX scores, genes are assigned to 4 network tiers. Tier 1 Master Regulators have APEX at or above 0.70. Tier 2 Hub Genes at or above 0.40. Tier 3 Bridge Nodes at or above 0.20. Tier 4 Peripheral below 0.20.",
+    "These tier assignments drive downstream decisions: Tier 1 genes receive priority in target ranking, while Tier 4 genes are typically insufficient as monotherapy targets.",
+    "Phase 2 outputs annotate every regulatory gene with centrality metrics, APEX score, network tier, and disease proximity — all feeding into Phases 3 through 7."
+  ],
+  // Scene 7: Phase 3
+  [
+    "Phase 3 strengthens and validates the causal claims established in Phases 1 and 2.",
+    "The CausalityTester applies 4 statistical tests to each edge: conditional independence, instrumental variable testing using GWAS anchors, dose-response analysis from ACE gradients, and temporal precedence.",
+    "Test weights are calibrated: conditional independence and instrumental variable each carry 0.30, while dose-response and temporal carry 0.20 each. An edge passes if the composite score reaches 0.60.",
+    "The ConfoundingChecker detects 3 confounding patterns: common cause confounding through shared parents, collider bias through shared children, and selection bias from inappropriate conditioning.",
+    "When confounding is detected, edge confidence is reduced by the confounding score times 0.3, proportionally weakening suspicious edges without removing them entirely.",
+    "The DirectionalityTester integrates 5 evidence types: genetic anchor direction, temporal and Granger causality, perturbation asymmetry, mediation analysis, and Steiger test results.",
+    "Edges with ambiguous directionality are flagged for Phase 7 LLM arbitration rather than being arbitrarily resolved.",
+    "Phase 3 adds critical annotations to every edge: causal test passed, confounding score, direction recommendation, and hallucination flag — all consumed by downstream phases."
+  ],
+  // Scene 8: Phase 4
+  [
+    "Phase 4 transforms the validated DAG into a therapeutic simulation platform, answering: what happens if we intervene?",
+    "The CounterfactualSimulator implements Pearl's do-calculus. The key insight: P of Y given do X equals x is fundamentally different from P of Y given X equals x. Observing is not intervening.",
+    "Graph surgery removes all incoming edges to the target, making it exogenous. This eliminates confounding paths while preserving downstream causal effects.",
+    "Four intervention modes are supported: knockout setting expression to zero, overexpression doubling expression, multi-target simultaneous intervention, and counterfactual comparison between two targets.",
+    "The DAG Propagation Engine computes decay-weighted effects: parent effect times weight times confidence times 0.85 to the power of depth. Signals attenuate realistically across the network.",
+    "Three propagation modes provide complementary views: forward propagation from source to downstream, backward attribution from disease to upstream contributors, and pathway-specific propagation within restricted subgraphs.",
+    "The Resistance Mechanism Identifier flags 5 categories of drug resistance: bypass pathways at weight 0.30, feedback loops at 0.25, pathway redundancy at 0.20, compensatory genes at 0.15, and target variability at 0.10.",
+    "The Compensation Pathway Analyzer detects 4 compensation types: parallel pathways, upstream feedback, cross-pathway compensation, and downstream buffering.",
+    "The actionable output: top 5 co-target recommendations ranked by causal importance, each designed to block a specific compensation pathway. This transforms abstract network analysis into concrete drug combination hypotheses."
+  ],
+  // Scene 9: Phase 5
+  [
+    "Phase 5 is the decision layer where causal biology meets pharmacology.",
+    "The TargetRanker integrates 7 weighted dimensions: causal evidence at 0.25, network centrality at 0.20, druggability at 0.15, efficacy at 0.15, safety at 0.10, resistance inverted at 0.10, and translatability at 0.05.",
+    "All dimensions are min-max normalized to a zero-to-one scale before weighted aggregation. Only targets passing a 0.50 confidence gate are retained in the final ranking.",
+    "The DruggabilityScorer assesses 5 dimensions using a lookup table of 12 protein families. Kinases and GPCRs score highest at 0.90. Transcription factors score just 0.30.",
+    "The EfficacyPredictor uses 5 dimensions: causal effect magnitude from Phase 4 counterfactuals at weight 0.30, pathway coverage at 0.25, specificity at 0.20, dose-response at 0.15, and patient coverage at 0.10.",
+    "The SafetyAssessor profiles risk across 5 inverted dimensions: essentiality, pleiotropy, off-target effects, systemic toxicity across 8 critical pathways, and therapeutic window. Automated alerts trigger when any dimension falls below 0.3.",
+    "The CombinationAnalyzer evaluates all target pairs and triples across 5 dimensions: synergy at 0.30, coverage at 0.25, combined safety at 0.20 using weakest-link principle, resistance blocking at 0.15, and one minus redundancy at 0.10.",
+    "The top 10 combinations are returned, each with full dimensional breakdown, enabling transparent pharmacological decision-making."
+  ],
+  // Scene 10: Phase 6
+  [
+    "Phase 6 performs the first cross-patient analysis in the BiRAGAS pipeline.",
+    "The CohortStratifier groups patients into molecular subtypes based on their causal DAG architectures, not just gene expression levels. This is a fundamental innovation.",
+    "Feature extraction converts each patient's DAG into edge sets. Jaccard distance measures dissimilarity between patients. K-medoids clustering groups patients into k subtypes.",
+    "K-medoids is chosen over k-means because it works directly on distance matrices, medoids are actual patients making cluster centers interpretable, and it's robust to non-Euclidean metrics like Jaccard.",
+    "The DAGComparator compares subgroup consensus DAGs across 3 dimensions: structural topology at weight 0.40, causal driver overlap at 0.30, and pathway activation at 0.30.",
+    "Unique drivers per subgroup represent subtype-specific therapeutic targets. Shared drivers represent pan-subtype therapy opportunities.",
+    "The ConservedMotifsIdentifier detects 5 motif types: feed-forward loops for signal amplification, cascades following the biological layer hierarchy, hub-spoke patterns for master regulators, diamond motifs for convergent flow, and convergent motifs for multi-regulator programs.",
+    "Conservation scoring checks how many patient DAGs contain each motif's complete edge set. Only motifs conserved in at least 50 percent of patients are reported.",
+    "Phase 6 enables precision medicine: subtype-specific targets, pan-subtype therapies via conserved motifs, and biomarker-driven clinical trial stratification."
+  ],
+  // Scene 11: Phase 7
+  [
+    "Phase 7 is the terminal quality assurance phase. Every causal claim is audited, arbitrated, and reported before leaving the pipeline.",
+    "The EvidenceInspector performs a 5-layer audit on every edge: completeness of expected evidence, consistency between sources, Bayesian quality scoring, confidence calibration, and provenance tracking.",
+    "Eleven evidence weight categories are used, from Mendelian Randomization at 0.95 down to statistical evidence at 0.35. Edge quality is computed using the same Bayesian aggregation formula from Phase 1.",
+    "The GapAnalyzer identifies 5 categories of gaps: evidence gaps with fewer than 2 types, structural gaps like isolated nodes, layer coverage gaps, pathway gaps with orphan programs, and validation gaps where only statistical evidence exists.",
+    "All gaps are prioritized by severity: critical issues like disconnected disease nodes, warnings for insufficient evidence, and informational notes. The top 20 gaps are reported.",
+    "The LLMArbitrator resolves 4 conflict types: hallucination flags, confounding scores above 0.40, failed causality tests, and ambiguous directionality.",
+    "Rule-based arbitration applies first. For hallucination-flagged edges with 2 or more strong evidence sources, the edge is retained. With no strong evidence, it's flagged for removal.",
+    "When rules are insufficient, Claude Sonnet 4 provides LLM-powered reasoning at temperature 0.1 for deterministic output. If the LLM call fails, the system gracefully falls back to rule-based arbitration.",
+    "The ResponseFormatter generates 5 output formats: executive summaries with top targets, technical reports spanning all 7 phases, per-gene target dossiers, quality metrics, and JSON exports.",
+    "With Phase 7 complete, the BiRAGAS pipeline delivers fully audited, arbitrated, clinically actionable causal inference reports."
+  ],
+  // Scene 12: End-to-End Data Flow
+  [
+    "Let's trace the complete data flow through the BiRAGAS pipeline.",
+    "Phase 1 ingests 9 raw data streams and produces a validated consensus DAG with 4-layer topology, 20 plus node attributes, 10 plus edge attributes, Bayesian confidence scores, and MR validation annotations.",
+    "Phase 2 adds 7 centrality metrics, APEX scores, and network tier assignments to every regulatory gene. The DAG is now structurally characterized.",
+    "Phase 3 adds causal test results, confounding scores, direction recommendations, and hallucination flags to every edge. The DAG is now causally validated.",
+    "Phase 4 produces counterfactual simulation results, resistance scores across 5 mechanisms, compensation pathway analysis, and co-target recommendations. The DAG is now therapeutically characterized.",
+    "Phase 5 produces ranked targets across 7 dimensions, druggability classifications, efficacy predictions, safety profiles with automated alerts, and top 10 drug combinations.",
+    "Phase 6 produces molecular subtype assignments, differential mechanism maps between subgroups, and conserved motif catalogs with patient-level conservation scores.",
+    "Phase 7 produces audited edge quality reports, gap analysis with severity prioritization, conflict arbitration records, and the final clinical reports in 5 formats.",
+    "From raw biology to actionable medicine: every causal claim is built from evidence, validated through multiple frameworks, simulated for therapeutic effect, ranked for clinical priority, and audited for quality."
+  ],
+  // Scene 13: Mathematical Foundations
+  [
+    "The BiRAGAS framework rests on rigorous mathematical foundations.",
+    "The Bayesian confidence formula C equals 1 minus the product of 1 minus w i for each evidence weight i is used across all 7 phases for evidence accumulation and quality scoring.",
+    "Pearl's do-calculus in Phase 4 computes interventional distributions through graph surgery. The mutilated DAG removes incoming edges to intervention targets, eliminating confounding while preserving downstream causal effects.",
+    "Decay-weighted propagation attenuates effects by 0.85 to the power of depth. At depth 1, signal retains 85 percent. By depth 5, only 44 percent remains. By depth 10, just 20 percent.",
+    "Jaccard distance in Phase 6 measures dissimilarity between patient DAG feature sets: d equals 1 minus the intersection divided by the union. A distance of zero means identical architectures.",
+    "Composite scoring in Phase 5 uses min-max normalization followed by weighted aggregation: Score equals the sum of weight i times normalized dimension i, ensuring fair comparison across dimensions with different raw scales.",
+    "Evidence quality in Phase 7 reuses the Bayesian formula, with calibration error defined as the absolute difference between stated confidence and computed quality. Miscalibration beyond 0.20 triggers a warning.",
+    "These formulas are not arbitrary — each was chosen for specific mathematical properties that align with biological evidence integration requirements."
+  ],
+  // Scene 14: Clinical Translation
+  [
+    "BiRAGAS translates computational causal inference into therapeutic strategy through a 5-step clinical pipeline.",
+    "Step 1, Target Discovery: Phases 1 through 3 build and validate the causal DAG. Genes with GWAS hits, MR validation, and strong perturbation effects are classified as causal drivers.",
+    "Step 2, Target Validation: Phase 4 simulates interventions via graph surgery. Resistance mechanisms and compensation pathways are predicted computationally, de-risking the pipeline before any wet-lab work.",
+    "Step 3, Therapeutic Strategy: Phase 5 ranks targets across 7 dimensions, profiles safety with automated alerts, and recommends drug combinations optimized for synergy, coverage, and resistance blocking.",
+    "Step 4, Patient Stratification: Phase 6 enables precision medicine by grouping patients into molecular subtypes based on their causal DAG architectures, not just expression profiles.",
+    "Step 5, Quality Assurance and Reporting: Phase 7 audits every causal claim, resolves conflicts through rule-based and LLM-powered arbitration, and generates clinical reports for decision-makers, researchers, and regulators.",
+    "The end result: ranked drug targets with full evidence provenance, safety profiles, combination strategies, patient stratification, and quality-audited clinical reports — all from a single automated pipeline."
+  ],
+  // Scene 15: Key Innovations
+  [
+    "The BiRAGAS framework introduces nine key innovations.",
+    "First, causal not correlational: genetic anchors from GWAS, MR, and eQTL enforce directionality. Five constraint rules resolve ambiguity. Statistical co-expression is treated as supporting, not primary evidence.",
+    "Second, patient-level resolution: individual DAGs with dual z-score thresholds capture per-patient biology before consensus aggregation. Phase 6 extends this to population-level subtyping.",
+    "Third, Bayesian evidence stacking: the monotonic, sub-additive, order-independent confidence formula ensures evidence only accumulates, never overwrites.",
+    "Fourth, true causal simulation: Pearl's do-calculus via graph surgery, with decay-weighted propagation and multi-target counterfactual comparison.",
+    "Fifth, resistance prediction: 5-mechanism scoring plus 4-type compensation analysis predicts drug failure before clinical trials, with actionable co-target recommendations.",
+    "Sixth, mechanism-based molecular subtypes: patients grouped by causal DAG architecture, with 5 conserved motif types scored for cross-patient conservation.",
+    "Seventh, LLM-powered arbitration: rule-based conflict resolution with Claude Sonnet 4 fallback. Graceful degradation ensures reproducibility even without API access.",
+    "Eighth, safety-first design: inverted safety scoring, 8 critical pathway checks, automated alerts, and weakest-link combination safety evaluation.",
+    "Ninth, full provenance and auditability: every causal claim is traceable to source evidence through a 5-layer audit trail with gap identification and confidence calibration."
+  ],
+  // Scene 16: Framework Summary
+  [
+    "The BiRAGAS Causality Framework represents a paradigm shift in computational drug discovery.",
+    "From raw multi-modal biological data, through causal graph construction, validation, simulation, and pharmacological evaluation, to quality-assured clinical reports.",
+    "7 phases, 23 modules, working in concert on a shared causal Directed Acyclic Graph.",
+    "The framework answers three fundamental questions. First: what are the true causal drivers of disease? Phases 1 through 3 answer this through multi-modal evidence integration and rigorous validation.",
+    "Second: what happens if we intervene? Phase 4 answers through counterfactual simulation, resistance prediction, and compensation analysis.",
+    "Third: how should we design therapy? Phases 5 through 7 answer through target ranking, combination optimization, patient stratification, and quality-assured clinical reporting.",
+    "BiRAGAS transforms drug discovery from correlation-driven hypothesis generation to causation-driven therapeutic strategy.",
+    "Thank you for watching. This has been a comprehensive overview of the BiRAGAS Causality Framework by Ayass Bioscience."
+  ]
+];
+
+const sceneDurs = [25,45,55,50,50,50,50,50,55,55,50,55,55,55,50,55,30];
+
+// ── PARTICLE BACKGROUND ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function initParticles(){
+  particles=[];
+  const n=Math.min(100,Math.floor(canvas.width*canvas.height/12000));
+  for(let i=0;i<n;i++) particles.push({
+    x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.5+.5,a:Math.random()*.4+.1
+  });
+}
+initParticles();
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,150,214,${p.a})`;ctx.fill();
+  }
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(0,150,214,${.08*(1-d/150)})`;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── PRESENTATION ENGINE ──
+const scenes = document.querySelectorAll('.scene');
+const totalScenes = scenes.length;
+let currentScene = 0;
+let isPlaying = false;
+let sceneTimer = null;
+let sceneElapsed = 0;
+let speedMultiplier = 1;
+let voiceEnabled = true;
+let subtitlesEnabled = true;
+let voiceSpeaking = false;
+let speechGeneration = 0;
+
+const playBtn = document.getElementById('play-btn');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const timelineFill = document.getElementById('timeline-fill');
+const timeDisplay = document.getElementById('time-display');
+const sceneCounter = document.getElementById('scene-counter');
+const speedBtn = document.getElementById('speed-btn');
+const voiceBtn = document.getElementById('voice-btn');
+const subBtn = document.getElementById('sub-btn');
+const fsBtn = document.getElementById('fs-btn');
+const subtitleBar = document.getElementById('subtitle-bar');
+const timeline = document.getElementById('timeline');
+const voiceMenu = document.getElementById('voice-menu');
+
+function getTotalTime(){return sceneDurs.reduce((a,b)=>a+b,0)}
+function getElapsedTotal(){let t=0;for(let i=0;i<currentScene;i++)t+=sceneDurs[i];return t+sceneElapsed}
+function formatTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+
+function updateUI(){
+  const total=getTotalTime(),elapsed=getElapsedTotal();
+  timelineFill.style.width=(elapsed/total*100)+'%';
+  timeDisplay.textContent=formatTime(elapsed)+' / '+formatTime(total);
+  sceneCounter.textContent=(currentScene+1)+' / '+totalScenes;
+  playBtn.innerHTML=isPlaying?'&#9646;&#9646;':'&#9654;';
+}
+
+function goToScene(idx){
+  if(idx<0||idx>=totalScenes)return;
+  _stopped=true;speechGeneration++;voiceSpeaking=false;stopSpeechKeepAlive();
+  try{window.speechSynthesis.cancel()}catch(e){}
+  scenes[currentScene].classList.remove('active');
+  currentScene=idx;sceneElapsed=0;
+  scenes[currentScene].classList.add('active');
+  animateScene(currentScene);_stopped=false;updateUI();
+  if(voiceEnabled&&isPlaying)setTimeout(()=>speakScene(currentScene),50);
+}
+
+function animateScene(idx){
+  const els=scenes[idx].querySelectorAll('.anim');
+  els.forEach(el=>{
+    el.style.animation='none';el.offsetHeight;
+    const d=parseFloat(el.dataset.d)||0;
+    el.style.animationDelay=d+'s';
+    const aMap={fu:'fadeUp',fl:'fadeLeft',fr:'fadeRight',si:'scaleIn',sd:'slideDown'};
+    el.style.animationName=aMap[el.dataset.a]||'fadeUp';
+    el.style.animationDuration='.7s';el.style.animationFillMode='both';
+  });
+}
+
+function startTimer(){
+  if(sceneTimer)clearInterval(sceneTimer);
+  sceneTimer=setInterval(()=>{
+    sceneElapsed+=0.1*speedMultiplier;
+    if(sceneElapsed>=sceneDurs[currentScene]&&!voiceSpeaking){
+      if(currentScene<totalScenes-1)goToScene(currentScene+1);else pause();
+    }
+    updateUI();
+  },100);
+}
+
+let _stopped=true;
+
+function play(){
+  isPlaying=true;_stopped=false;
+  if(!window._speechUnlocked){window._speechUnlocked=true;const d=new SpeechSynthesisUtterance('');d.volume=0;speechSynthesis.speak(d);speechSynthesis.cancel()}
+  startTimer();updateUI();
+  if(voiceEnabled&&!voiceSpeaking)setTimeout(()=>speakScene(currentScene),50);
+}
+function pause(){
+  isPlaying=false;_stopped=true;voiceSpeaking=false;
+  if(sceneTimer){clearInterval(sceneTimer);sceneTimer=null}
+  stopSpeechKeepAlive();speechGeneration++;
+  try{window.speechSynthesis.cancel()}catch(e){}
+  subtitleBar.classList.remove('visible');updateUI();
+}
+function togglePlay(){isPlaying?pause():play()}
+
+// ── VOICE ENGINE ──
+let selectedVoice=null;
+function loadVoices(){
+  const voices=speechSynthesis.getVoices();
+  const preferred=['Evan','Daniel','Aaron','Ava','Samantha','Alex','Karen','Moira','Rishi'];
+  const enhanced=voices.filter(v=>v.lang.startsWith('en')&&(v.name.includes('Enhanced')||v.name.includes('Premium')));
+  const english=voices.filter(v=>v.lang.startsWith('en'));
+  for(const name of preferred){
+    const found=enhanced.find(v=>v.name.includes(name))||english.find(v=>v.name.includes(name));
+    if(found){selectedVoice=found;break}
+  }
+  if(!selectedVoice&&english.length)selectedVoice=english[0];
+  buildVoiceMenu(voices);
+}
+speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
+
+function buildVoiceMenu(voices){
+  const en=voices.filter(v=>v.lang.startsWith('en'));
+  voiceMenu.innerHTML='<div style="color:var(--accent);font-weight:700;margin-bottom:8px;font-size:13px">Select Voice</div>';
+  en.forEach(v=>{
+    const label=document.createElement('label');const radio=document.createElement('input');
+    radio.type='radio';radio.name='voice';radio.value=v.name;
+    if(v===selectedVoice)radio.checked=true;radio.onchange=()=>{selectedVoice=v};
+    label.appendChild(radio);label.appendChild(document.createTextNode(v.name));voiceMenu.appendChild(label);
+  });
+}
+
+let _speechKeepAlive=null;
+function startSpeechKeepAlive(){
+  if(_speechKeepAlive)clearInterval(_speechKeepAlive);
+  _speechKeepAlive=setInterval(()=>{if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()}},5000);
+}
+function stopSpeechKeepAlive(){if(_speechKeepAlive){clearInterval(_speechKeepAlive);_speechKeepAlive=null}}
+
+function speakScene(idx){
+  if(_stopped)return;speechGeneration++;const gen=speechGeneration;
+  try{window.speechSynthesis.cancel()}catch(e){}
+  voiceSpeaking=false;stopSpeechKeepAlive();
+  const sentences=narration[idx];if(!sentences||!sentences.length)return;
+  if(!selectedVoice){const voices=speechSynthesis.getVoices();if(voices.length)loadVoices()}
+  let i=0;startSpeechKeepAlive();
+  function isCanceled(){return _stopped||gen!==speechGeneration}
+  function speakNext(){
+    if(isCanceled()){stopSpeechKeepAlive();voiceSpeaking=false;return}
+    if(i>=sentences.length){voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive();return}
+    const text=sentences[i];const utt=new SpeechSynthesisUtterance(text);
+    if(selectedVoice)utt.voice=selectedVoice;
+    let rate=0.92;if(i===0)rate=0.88;else if(i===sentences.length-1)rate=0.88;else rate=0.92+(Math.random()-.5)*0.06;
+    utt.rate=Math.max(0.5,rate*speedMultiplier);
+    let pitch=1.0+(Math.random()-.5)*0.06;if(text.endsWith('?'))pitch+=0.06;if(text.endsWith('.')&&i===sentences.length-1)pitch-=0.04;
+    utt.pitch=Math.max(0.5,Math.min(2,pitch));utt.volume=1;
+    utt.onstart=()=>{if(isCanceled())return;voiceSpeaking=true;if(subtitlesEnabled){subtitleBar.textContent=text;subtitleBar.classList.add('visible')}};
+    utt.onend=()=>{if(isCanceled()){voiceSpeaking=false;return}i++;
+      if(i>=sentences.length){voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive();return}
+      let pauseMs=200;if(text.endsWith('?'))pauseMs=350;else if(text.length>100)pauseMs=300;
+      setTimeout(()=>{if(!isCanceled())speakNext()},pauseMs);
+    };
+    utt.onerror=(e)=>{if(isCanceled()){voiceSpeaking=false;return}if(e.error==='canceled'||e.error==='interrupted'){voiceSpeaking=false;return}
+      i++;if(!isCanceled()&&i<sentences.length){setTimeout(()=>{if(!isCanceled())speakNext()},200)}else{voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive()}};
+    speechSynthesis.speak(utt);
+  }
+  speakNext();
+}
+
+// ── CONTROLS ──
+playBtn.onclick=togglePlay;
+prevBtn.onclick=()=>{if(currentScene>0)goToScene(currentScene-1)};
+nextBtn.onclick=()=>{if(currentScene<totalScenes-1)goToScene(currentScene+1)};
+timeline.onclick=(e)=>{const rect=timeline.getBoundingClientRect();const pct=(e.clientX-rect.left)/rect.width;const totalTime=getTotalTime();let target=pct*totalTime;let sum=0;for(let i=0;i<totalScenes;i++){if(sum+sceneDurs[i]>target){goToScene(i);sceneElapsed=target-sum;break}sum+=sceneDurs[i]}};
+const speeds=[0.5,0.75,1,1.25,1.5,2];let speedIdx=2;
+speedBtn.onclick=()=>{speedIdx=(speedIdx+1)%speeds.length;speedMultiplier=speeds[speedIdx];speedBtn.textContent=speedMultiplier+'x'};
+voiceBtn.onclick=(e)=>{if(e.shiftKey){voiceMenu.classList.toggle('show');return}voiceEnabled=!voiceEnabled;voiceBtn.classList.toggle('active',voiceEnabled);if(!voiceEnabled){speechSynthesis.cancel();voiceSpeaking=false;subtitleBar.classList.remove('visible')}else if(isPlaying)speakScene(currentScene)};
+subBtn.onclick=()=>{subtitlesEnabled=!subtitlesEnabled;subBtn.classList.toggle('active',subtitlesEnabled);if(!subtitlesEnabled)subtitleBar.classList.remove('visible')};
+fsBtn.onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()};
+document.addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.code==='ArrowRight')nextBtn.click();else if(e.code==='ArrowLeft')prevBtn.click();else if(e.code==='KeyV')voiceBtn.click();else if(e.code==='KeyC')subBtn.click();else if(e.code==='KeyF')fsBtn.click();else if(e.code==='KeyM'){voiceEnabled=false;speechSynthesis.cancel();voiceSpeaking=false;voiceBtn.classList.remove('active');subtitleBar.classList.remove('visible')}});
+document.addEventListener('click',(e)=>{if(!voiceMenu.contains(e.target)&&e.target!==voiceBtn)voiceMenu.classList.remove('show')});
+animateScene(0);updateUI();
+</script>
+</body>
+</html>
